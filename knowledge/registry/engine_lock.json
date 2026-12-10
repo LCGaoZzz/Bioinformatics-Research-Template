@@ -1,0 +1,74 @@
+{
+  "schema_version": 1,
+  "repository": "https://github.com/LCGaoZzz/Repository-native-Scientific-Knowledge-Memory-System",
+  "commit": "9fb24ef116cb5e43ca417bb3f0e111f7c43f1743",
+  "version": "0.1.0 core + 0.2 advanced",
+  "policy": "Vendored public upstream only. Check exact Git blob identity offline; review every upstream upgrade. No project knowledge sent upstream.",
+  "files": [
+    {
+      "path": "scripts/knowledge/rskms/src/core.cjs",
+      "upstream_path": "src/core.cjs",
+      "git_blob": "8a5fe3ca5d67048cdb950d0f3212403319fb1ce9"
+    },
+    {
+      "path": "scripts/knowledge/rskms/src/cli.cjs",
+      "upstream_path": "src/cli.cjs",
+      "git_blob": "709ec568bca509fb6449a28eda04c8fc99e35dee"
+    },
+    {
+      "path": "scripts/knowledge/rskms/test/core.test.cjs",
+      "upstream_path": "test/core.test.cjs",
+      "git_blob": "72d972bbdce1eb5885add34c8cc5357a92eabb3d"
+    },
+    {
+      "path": "scripts/knowledge/rskms/test/cli.integration.cjs",
+      "upstream_path": "test/cli.integration.cjs",
+      "git_blob": "c4cb53d20a595f7e190cfb66f348706aba1e6c9f"
+    },
+    {
+      "path": "scripts/knowledge/rskms/package.json",
+      "upstream_path": "package.json",
+      "git_blob": "4ccdf28fdf96da291ae32a07c8818ae2747e801e"
+    },
+    {
+      "path": "scripts/knowledge/rskms/schema/ledger.schema.json",
+      "upstream_path": "schema/ledger.schema.json",
+      "git_blob": "f7dd7ade746633173b49130ecacb0118910a064c"
+    },
+    {
+      "path": "scripts/knowledge/rskms/docs/PROTOCOL.md",
+      "upstream_path": "docs/PROTOCOL.md",
+      "git_blob": "98f6f5cf3c2ca9d05b005d556dc913d5df35718a"
+    },
+    {
+      "path": "scripts/knowledge/rskms/advanced/rskms.py",
+      "upstream_path": "advanced/rskms.py",
+      "git_blob": "09399c5f6befa71db166e82fb7daca1d138d074a"
+    },
+    {
+      "path": "scripts/knowledge/rskms/advanced/requirements.txt",
+      "upstream_path": "advanced/requirements.txt",
+      "git_blob": "3e2f01e2c334f1b20d65e4ca48f3d95c34f12624"
+    },
+    {
+      "path": "scripts/knowledge/rskms/advanced/approved_sources.json",
+      "upstream_path": "advanced/approved_sources.json",
+      "git_blob": "24983cb98a4dff45b3cada4d4e6ae85cd22f8f5f"
+    },
+    {
+      "path": "scripts/knowledge/rskms/advanced/README.md",
+      "upstream_path": "advanced/README.md",
+      "git_blob": "fba7ba4619e6cc9988f74f1a3b65d158a5ea0c36"
+    },
+    {
+      "path": "scripts/knowledge/rskms/advanced/test_advanced.py",
+      "upstream_path": "advanced/test_advanced.py",
+      "git_blob": "cd71e109b3f0f139a97170c2757de1ab2a05ae1f"
+    },
+    {
+      "path": "scripts/knowledge/rskms/advanced/smoke.py",
+      "upstream_path": "advanced/smoke.py",
+      "git_blob": "eea4b515b8d22a1ae6f9b02edc8e32326416531d"
+    }
+  ]
+}

@@ -1,0 +1,198 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "RSKMS ledger v1",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "project",
+    "baseline",
+    "sources",
+    "claims",
+    "conflicts"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "project": {
+      "type": "string",
+      "minLength": 1
+    },
+    "baseline": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{40}$"
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "path",
+          "ref",
+          "blob",
+          "title",
+          "access"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          },
+          "ref": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{40}$"
+          },
+          "blob": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{40}$"
+          },
+          "title": {
+            "type": "string"
+          },
+          "access": {
+            "const": "REPO_METADATA_APPROVED"
+          }
+        }
+      }
+    },
+    "claims": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "subject",
+          "predicate",
+          "scope",
+          "object",
+          "statement",
+          "limitations",
+          "kind",
+          "review",
+          "tags",
+          "evidence",
+          "supersedes"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "subject": {
+            "type": "string"
+          },
+          "predicate": {
+            "type": "string"
+          },
+          "scope": {
+            "type": "string"
+          },
+          "object": {
+            "type": "string"
+          },
+          "statement": {
+            "type": "string"
+          },
+          "limitations": {
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "observation",
+              "method",
+              "limitation",
+              "decision",
+              "hypothesis",
+              "literature",
+              "project_status",
+              "correction",
+              "lesson"
+            ]
+          },
+          "review": {
+            "enum": [
+              "REPORTED",
+              "AUDIT_REPORTED",
+              "REVIEW_REQUIRED",
+              "HUMAN_REPORTED",
+              "NOT_REVIEWED"
+            ]
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "supersedes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "revision_reason": {
+            "type": "string"
+          },
+          "evidence": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "required": [
+                "source",
+                "anchor",
+                "role"
+              ],
+              "properties": {
+                "source": {
+                  "type": "string"
+                },
+                "anchor": {
+                  "type": "string",
+                  "minLength": 8,
+                  "maxLength": 600
+                },
+                "role": {
+                  "enum": [
+                    "SUPPORTS",
+                    "CONTEXT",
+                    "CONTRADICTS"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "conflicts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "claims",
+          "reason"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "claims": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 2,
+            "items": {
+              "type": "string"
+            }
+          },
+          "reason": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

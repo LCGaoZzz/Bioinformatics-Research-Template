@@ -1,0 +1,3 @@
+# Vendored RSKMS engine
+
+Fixed upstream: [9fb24ef](https://github.com/LCGaoZzz/Repository-native-Scientific-Knowledge-Memory-System/commit/9fb24ef116cb5e43ca417bb3f0e111f7c43f1743), including core and advanced extension. See [engine lock](../../knowledge/registry/engine_lock.json) and [knowledge entry](../../knowledge/KNOWLEDGE.md). This is generic public engine code only; no real project assets or benchmark results. Do not send private data upstream. Upstream code retains its provenance; this integration does not grant rights to third-party models or documents. Review upstream terms before redistribution outside authorized use.
