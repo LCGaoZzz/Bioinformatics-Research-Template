@@ -12,3 +12,10 @@ A public repository is readable worldwide, may be indexed and cloned, and is har
 - [ ] The project owner and required collaborators/institution have explicitly approved publication.
 
 **This standalone template:** includes generic placeholder text only and is intended to start from a fresh Git history. Do not copy the private study's Git tree into it.
+
+## Knowledge-specific review
+
+- [ ] Review ledger, generated Wiki/graph, source anchors, project identity/baseline, evaluation questions/results and all historic revisions as carefully as raw research.
+- [ ] No local model/cache/vector database, private Graphify overlay, parsed PDF full text or private project approval manifest.
+- [ ] Public template has TEMPLATE_ONLY state, no ledger, no approved project sources, no project results or scores. Do not publish an initialized project via the template publisher.
+- [ ] Review engine and external-package redistribution terms; the template license is not a license for private or third-party data.

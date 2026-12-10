@@ -175,10 +175,7 @@ def read_base(root, base, path):
 
 
 def watched(path):
-    return ((path.startswith("phases/") and not path.startswith("phases/_template/") and
-             path not in {"phases/README.md", "phases/PHASE_LIFECYCLE.md"})
-            or path.startswith("manifests/") and path != "manifests/README.md"
-            or path.startswith("ref-article/") and path not in {"ref-article/README.md", "ref-article/REFERENCE_TEMPLATE.md"}
+    return (path.startswith(("phases/", "manifests/", "ref-article/"))
             or path in {"REVISIONS.md", "REPORTING_ENTRY.md", "docs/SCIENTIFIC_DESIGN.md", "config/project.yaml", APPROVALS}
             or path.startswith(("analysis/", "src/", "notebooks/", "results_public/"))
             or path.startswith("scripts/") and not path.startswith("scripts/knowledge/")

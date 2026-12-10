@@ -15,6 +15,7 @@ if ! gh auth status >/dev/null 2>&1; then
   echo "Please authenticate locally with: gh auth login" >&2; exit 2
 fi
 cd "$(dirname "$0")/.."
+python scripts/knowledge_manager.py check --template-only
 python scripts/validate_repo.py
 python -m unittest discover -s tests -v
 if [[ -d .git ]]; then

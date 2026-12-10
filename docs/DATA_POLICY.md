@@ -19,3 +19,7 @@ Missing input is **not** a negative result. A downloaded file is **not** a scien
 ## Before publication
 
 Review the Git tree **and its history** for disclosure risks; inspect commits, filenames, figures, issue/PR text, workflows, and CI logs. A public-safe scaffold does not authorize releasing a project created from it. See [release checklist](PUBLIC_RELEASE_CHECKLIST.md).
+
+## Scientific memory and local retrieval
+
+Knowledge records, derived views, annotations, code graphs and extracted document text can disclose unpublished research. Only explicitly authorized short source excerpts and non-sensitive knowledge may enter Git. The template's approved PDF/code lists are empty; do not assume private GitHub grants redistribution. Keep embeddings, model weights, QMD databases, Graphify overlays, extracted PDF full text and other caches outside the repository. Do not send private content to external model endpoints or public upstream. Public model downloads alone may be allowed; review third-party packages and disable networking for protected processing after setup.

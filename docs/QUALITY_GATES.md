@@ -15,3 +15,7 @@
 **Never substitute**: many cells for many independent donors; correlation for causation; computational pseudotime for measured chronological progression; tool output for a biological conclusion; a passing CI job for expert scientific approval; a failed/unavailable analysis for an observed null result.
 
 Define per-phase eligibility and stop conditions **before** execution. Preserve adverse, conflicting, null and missing evidence alongside promising findings. Technical review and scientific adjudication are separate decisions.
+
+## G9 — repository-native knowledge continuity
+
+For an actual project, check target-local baseline and source commit ancestry, exact Git blob/anchor, append-only claim history, current generated views, actual knowledge increment or new scoped NO_DELTA note, and unchanged prior returned files. Check engine hashes and source permissions; benchmark only real registered questions. These are structural guards; neither an anchor match nor search ranking proves a scientific claim.
