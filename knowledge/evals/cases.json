@@ -1,0 +1,8 @@
+{
+  "benchmark": "unpopulated",
+  "k": 3,
+  "chunk_chars": 1200,
+  "overlap_chars": 160,
+  "baseline_sources": [],
+  "cases": []
+}

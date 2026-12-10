@@ -1,0 +1,37 @@
+'use strict';
+function selftest(M) {
+ const ref='a'.repeat(40),blob='b'.repeat(40),source={id:'s1',path:'reports/result.md',ref,blob,title:'Source',access:'REPO_METADATA_APPROVED'};
+ const read=(s,r)=>({blob,text:'The prior count 12 was revised to 7; candidates remain unchanged.'});
+ const c={id:'c1',subject:'candidate',predicate:'count',scope:'assay A',object:'12',statement:'Prior count 12',kind:'observation',review:'REVIEW_REQUIRED',tags:['strong','candidate'],limitations:'Not causal.',evidence:[{source:'s1',anchor:'prior count 12',role:'SUPPORTS'}],supersedes:[]};
+ const l={schema_version:1,project:'synthetic',baseline:ref,sources:[source],claims:[c],conflicts:[]};
+ const n={...c,id:'c2',object:'7',statement:'Strong candidate count revised to 7',evidence:[{source:'s1',anchor:'revised to 7',role:'SUPPORTS'}],supersedes:['c1'],revision_reason:'Recalibration'};
+ const out=[];const t=(name,fn)=>{if(!fn())throw Error('FAIL '+name);out.push(name);};
+ t('valid pinned source',()=>M.validate(l,read).errors.length===0);
+ t('reject invalid path',()=>M.validate({...l,sources:[{...source,path:'../x.md'}]}).errors.length>0);
+ t('reject forged anchor',()=>M.validate({...l,claims:[{...c,evidence:[{...c.evidence[0],anchor:'fabricated source'}]}]},read).errors.some(x=>x.includes('anchor not found')));
+ t('reject stale active source',()=>M.validate(l,(s,r)=>r==='HEAD'?{blob:'c'.repeat(40),text:''}:read(s,r)).errors.some(x=>x.includes('active source changed')));
+ t('reject dangling evidence',()=>M.validate({...l,claims:[{...c,evidence:[{...c.evidence[0],source:'no'}]}]}).errors.length>0);
+ t('reject unmarked contradiction',()=>M.validate({...l,claims:[c,{...n,supersedes:[]}]}).errors.some(x=>x.includes('competing')));
+ t('allow explicit unresolved contradiction',()=>M.validate({...l,claims:[c,{...n,supersedes:[]}],conflicts:[{id:'x',claims:['c1','c2'],reason:'Unresolved'}]}).errors.length===0);
+ t('reject cross-scope replacement',()=>M.validate({...l,claims:[c,{...n,scope:'assay B'}]}).errors.some(x=>x.includes('supersession')));
+ t('reject revision cycle',()=>M.validate({...l,claims:[{...c,supersedes:['c2'],revision_reason:'bad'},n]}).errors.some(x=>x.includes('cycle')));
+ t('reject duplicate',()=>M.validate({...l,claims:[c,c]}).errors.length>0);
+ t('reject unsupported acceptance',()=>M.validate({...l,claims:[{...c,review:'ACCEPTED'}]}).errors.length>0);
+ const updated=M.append(l,{claims:[n]},read);
+ t('append retains history',()=>updated.claims.length===2&&l.claims.length===1&&M.states(updated).c1==='HISTORICAL');
+ t('current-only search',()=>M.search(updated,'strong candidate count').map(x=>x.id).join()==='c2');
+ t('explicit history',()=>M.search(updated,'candidate count',5,true).length===2);
+ t('graph links evidence and revision',()=>M.graph(updated).edges.some(e=>e.type==='SUPERSEDES'&&e.to==='c1')&&M.graph(updated).edges.some(e=>e.type==='SUPPORTS'&&e.to==='c2'));
+ t('CJK retrieval',()=>M.rank('泛素化证据',[{id:'a',text:'泛素化位点的证据'},{id:'b',text:'unrelated'}],1)[0].id==='a');
+ t('render excludes historical section',()=>!M.render(updated).includes('## c1')&&M.render(updated).includes('## c2'));
+ t('evaluation executes',()=>M.evaluate(updated,[{id:'s1',text:read().text}],[{id:'q',query:'candidate count',expected_sources:['s1'],expected_claims:['c2']}]).claim_hits===1);
+ t('reject overwriting delta',()=>{try{M.append(l,{baseline:ref},read);return false}catch{return true}});
+ t('append-only gate rejects old mutation',()=>M.checkAppendOnly(l,{...updated,claims:[{...c,object:'999'},n]}).length>0);
+ t('append-only gate accepts revision',()=>M.checkAppendOnly(l,updated).length===0);
+ t('resolved conflict no longer marks successor',()=>M.states({...updated,conflicts:[{id:'x',claims:['c1','c2'],reason:'old'}]}).c2==='CURRENT');
+ t('chunked corpus preserves source identity',()=>M.chunks([{id:'s1',text:'x'.repeat(2500)}],1200,160).length===3&&M.chunks([{id:'s1',text:'x'.repeat(2500)}],1200,160).every(x=>x.id==='s1'));
+ t('render ends with exactly one newline',()=>M.render(updated).endsWith('\n')&&!M.render(updated).endsWith('\n\n'));
+ return {passed:out.length,tests:out};
+}
+module.exports=selftest;
+if(typeof require!=='undefined'&&require.main===module)console.log(JSON.stringify(selftest(require('../src/core.cjs')),null,2));

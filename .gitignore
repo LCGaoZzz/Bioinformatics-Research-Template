@@ -61,3 +61,20 @@ tmp/
 *.p12
 secrets*
 credentials*
+
+# RSKMS local caches, model weights, vector databases and generated code overlays
+.rskms-cache/
+.knowledge-cache/
+.qmd/
+graphify-out/
+*.onnx
+*.gguf
+*.safetensors
+*.sqlite
+*.sqlite3
+*.db
+*.npz
+knowledge/ledger.json.lock
+knowledge/ledger.json.tmp-*
+.rskms-*
+# Do not rely on ignores for governance: keep all these caches outside the repo.

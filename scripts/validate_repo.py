@@ -7,18 +7,23 @@ from pathlib import Path
 import re
 import subprocess
 import sys
+from knowledge_manager import check as check_knowledge
 
 ROOT = Path(__file__).resolve().parents[1]
 REQUIRED = [
-    "README.md", "README.zh-CN.md", "STUDENT_PROMPT.zh-CN.md", "AGENTS.md", "CLAUDE.md", 
+    "README.md", "README.zh-CN.md", "STUDENT_PROMPT.zh-CN.md", "AGENTS.md", "CLAUDE.md", "GEMINI.md",
     "docs/SCIENTIFIC_DESIGN.md", "docs/QUALITY_GATES.md", "docs/DATA_POLICY.md",
     "docs/PUBLIC_RELEASE_CHECKLIST.md", "config/project.yaml", "manifests/DATASET_REGISTRY.tsv",
     "manifests/SAMPLE_MANIFEST.tsv", "manifests/ENVIRONMENT_REGISTRY.tsv", "manifests/RUN_INDEX.tsv",
     "ref-article/README.md", "phases/PHASE_INDEX.tsv", "phases/PHASE_LIFECYCLE.md",
     "phases/_template/01_design/ANALYSIS_CONTRACT.yaml",
     "phases/_template/02_campaign/AGENT_ENTRY.md", "phases/_template/03_returns/README.md",
+    "knowledge/KNOWLEDGE.md", "knowledge/CURRENT_STATE.md", "knowledge/UPDATE_PROTOCOL.md",
+    "knowledge/registry/project_state.json", "knowledge/registry/engine_lock.json",
+    "knowledge/evals/cases.json", "knowledge/advanced/approved_sources.json",
+    "scripts/knowledge_manager.py",
 ]
-BAD_EXTENSIONS = (".fastq", ".fq", ".bam", ".cram", ".h5ad", ".h5mu", ".loom", ".rds", ".rdata", ".pkl", ".pickle", ".parquet", ".h5", ".bcf", ".bgen")
+BAD_EXTENSIONS = (".fastq", ".fq", ".bam", ".cram", ".h5ad", ".h5mu", ".loom", ".rds", ".rdata", ".pkl", ".pickle", ".parquet", ".h5", ".bcf", ".bgen", ".onnx", ".gguf", ".safetensors", ".sqlite", ".sqlite3", ".db", ".npz")
 SENSITIVE_NAMES = {".env", "id_rsa", "id_ed25519", "credentials.json", "secrets.json"}
 SECRET_PATTERNS = [
     re.compile(r"gh[pousr]_[A-Za-z0-9_]{25,}"),
@@ -36,7 +41,7 @@ PRIVATE_PATH_PATTERNS = [
 
 def tracked_or_files(root: Path) -> list[Path]:
     try:
-        got = subprocess.run(["git", "ls-files", "-z"], cwd=root, capture_output=True, check=True)
+        got = subprocess.run(["git", "ls-files", "-z", "--cached", "--others", "--exclude-standard"], cwd=root, capture_output=True, check=True)
         if got.stdout:
             return [root / n.decode("utf-8") for n in got.stdout.split(b"\0") if n]
     except (OSError, subprocess.CalledProcessError):
@@ -56,9 +61,11 @@ def check(root: Path = ROOT) -> list[str]:
         lower = rel.lower()
         if p.name.lower() in SENSITIVE_NAMES or lower.endswith(BAD_EXTENSIONS) or lower.endswith((".fastq.gz", ".fq.gz", ".vcf.gz")):
             errors.append(f"Sensitive/native file detected: {rel}")
+        if set(p.relative_to(root).parts) & {"graphify-out", ".rskms-cache", ".qmd", ".knowledge-cache"}:
+            errors.append(f"Local knowledge cache/graph must stay outside Git: {rel}")
         if p.stat().st_size > 2 * 1024 * 1024:
             errors.append(f"File over 2 MiB (requires explicit review): {rel}")
-        if p.suffix.lower() not in {".md", ".tsv", ".yaml", ".yml", ".json", ".txt", ".py", ".sh", ""}:
+        if p.suffix.lower() not in {".md", ".tsv", ".yaml", ".yml", ".json", ".txt", ".py", ".sh", ".cjs", ".js", ".mjs", ""}:
             continue
         try:
             contents = p.read_text(encoding="utf-8")
@@ -94,6 +101,10 @@ def check(root: Path = ROOT) -> list[str]:
                 errors.append(f"Unexecuted phase has latest_return: {r['phase_id']}")
             if r.get("human_approved") not in {"true", "false"}:
                 errors.append(f"Invalid human_approved flag: {r['phase_id']}")
+    try:
+        check_knowledge(root)
+    except (OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError) as exc:
+        errors.append(f"RSKMS knowledge validation: {exc}")
     return errors
 
 

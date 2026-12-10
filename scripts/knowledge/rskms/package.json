@@ -1,0 +1,14 @@
+{
+  "name": "rskms",
+  "version": "0.1.0",
+  "private": true,
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node test/core.test.cjs && node test/cli.integration.cjs"
+  },
+  "bin": {
+    "rskms": "src/cli.cjs"
+  }
+}

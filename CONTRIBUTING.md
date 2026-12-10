@@ -12,3 +12,7 @@ Use focused branches and Pull Requests after repository initialization. A meanin
 6. Open a PR using `.github/pull_request_template.md`; update status/indices only for verified changes.
 
 Use additive revisions and `SUPERSEDES` metadata to correct existing returns. A successful file integrity check does not constitute scientific approval.
+
+## Knowledge continuity
+
+Use [knowledge update protocol](knowledge/UPDATE_PROTOCOL.md) for every research PR. No template-only state after real research has begun; initialize in target Git first. Preserve old ledger/return files, append evidence-backed knowledge or a new path-specific no-delta note, refresh and validate. Merge evidence PRs with preserved commit ancestry. Project maintainers should require the repository validation CI and configure branch protection where authorized; CI alone cannot verify scientific truth.

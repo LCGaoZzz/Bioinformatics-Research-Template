@@ -11,3 +11,7 @@
 9. After acceptance, link a known commit SHA or tagged version in downstream handoffs. Make follow-up corrections append-only.
 
 Suggested commit style: `docs: ...`, `design(phase-01): ...`, `run(R001): ...`, `audit(R001): ...`, `fix: ...`.
+
+## RSKMS maintenance
+
+Follow [knowledge update protocol](../knowledge/UPDATE_PROTOCOL.md). Commit real source files before adding claims. Regenerate required views; retain current/historical/conflicting knowledge and human review boundaries. Fresh NO_DELTA notes must cover actual changed research paths. Use a normal merge or fast-forward for pinned evidence; no squash/rebase. Review upstream engine upgrades against the lock, preserve private knowledge, and never stage local caches. Existing project migration is non-destructive and reviewed separately.
