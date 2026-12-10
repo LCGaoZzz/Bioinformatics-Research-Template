@@ -217,7 +217,7 @@ class KnowledgeTemplateTests(unittest.TestCase):
 
     def test_non_ancestor_source_rejected_even_when_blob_matches(self):
         base=self.init()
-        p="ref-article/fixture.md";f=self.root/p
+        p="ref-article/fixture.md";f=self.root/p;f.parent.mkdir(parents=True,exist_ok=True)
         git(self.root,"switch","-qc","evidence")
         f.write_text("Synthetic evidence count: 3.\n")
         commit(self.root,"synthetic source on branch")
