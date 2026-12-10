@@ -26,11 +26,26 @@ def commit(root,message):
 
 
 def copy_scaffold(root):
-    # Copy files, never source history; use the current working tree so this also
-    # works with a clean extracted template or a local precommit check.
-    shutil.copytree(ROOT,root,ignore=shutil.ignore_patterns(".git","__pycache__",
-        ".venv","venv","node_modules",".pytest_cache",".rskms-*",".knowledge-cache",
-        ".qmd","graphify-out"),dirs_exist_ok=True)
+    # Downstream tests never copy the actual project's ledger, data, config,
+    # research paths or history. Only the hash-locked generic engine is reused.
+    root.mkdir()
+    for rel in [km.LOCK, *[km.VENDOR+"/"+p for p in sorted(km.VENDOR_PATHS)]]:
+        dst=root/rel;dst.parent.mkdir(parents=True,exist_ok=True)
+        shutil.copyfile(ROOT/rel,dst)
+    km.write_json(root,km.STATE,{"schema_version":1,"status":"TEMPLATE_ONLY","project":None,
+                  "baseline":None,"mode":None,"coverage":"NOT_INITIALIZED"})
+    km.write_json(root,km.APPROVALS,{"schema_version":1,"pdfs":[],"code":[]})
+    km.write_json(root,km.BENCH,{"benchmark":"unpopulated","k":3,"baseline_sources":[],"cases":[]})
+    km.atomic_text(root/"knowledge/history/CHANGELOG.md","# Synthetic fixture history\n")
+    km.atomic_text(root/"knowledge/CURRENT_STATE.md","# Template-only fixture\n")
+    km.atomic_text(root/"config/project.yaml",'project:\n  name: "TODO_PROJECT_NAME"\n  owner: "TODO_PROJECT_OWNER"\n')
+    km.atomic_text(root/"phases/PHASE_INDEX.tsv","phase_id\ttitle\tdesign_status\texecution_status\tscientific_status\tlatest_return\thuman_approved\tlast_reviewed\n")
+    for p,txt in {
+        "README.md":"# Phase template (copy only; no analysis executed)\n",
+        "01_design/README.md":"# Synthetic design scaffold\n",
+        "02_campaign/AGENT_ENTRY.md":"# Instructions only\n",
+        "03_returns/README.md":"# No results\n"
+    }.items():km.atomic_text(root/"phases/_template"/p,txt)
     git(root,"init","-q","-b","main")
     git(root,"config","user.name","Template synthetic fixture")
     git(root,"config","user.email","fixture@example.invalid")
@@ -59,6 +74,39 @@ def add_claim(root,s,c):
         f.write_text(json.dumps({"sources":[s],"claims":[c],"conflicts":[]}),encoding="utf-8")
         km.cli(root,"apply",f)
     km.refresh(root)
+
+
+class FullTemplateExportTest(unittest.TestCase):
+    def test_full_public_scaffold_adoption(self):
+        # Only an actual template-only Git checkout is copied. No downstream
+        # initialized project's assets or Git history ever enter this test.
+        if km.current_state(ROOT)["status"]!="TEMPLATE_ONLY":
+            self.skipTest("initialized target; use isolated synthetic tests instead")
+        km.check(ROOT,template_only=True)
+        try:
+            tracked=km.git(ROOT,"ls-files","-z").split("\0")
+        except subprocess.SubprocessError:
+            self.skipTest("export is not a Git checkout; synthetic tests still run")
+        if not any(tracked):self.skipTest("no tracked files")
+        with tempfile.TemporaryDirectory() as temp:
+            target=Path(temp)/"new-project";target.mkdir()
+            for rel in sorted(set(tracked)-{""}):
+                f=ROOT/rel
+                if not f.is_file():continue
+                dest=target/rel;dest.parent.mkdir(parents=True,exist_ok=True)
+                shutil.copyfile(f,dest)
+            git(target,"init","-q","-b","main")
+            git(target,"config","user.name","Full export fixture")
+            git(target,"config","user.email","export@example.invalid")
+            baseline=commit(target,"independent target copy")
+            # Execute the copied script, not the parent repo's code.
+            subprocess.run([sys.executable,str(target/"scripts/knowledge_manager.py"),
+                "init","--project","Synthetic exported project","--mode","new"],cwd=target,check=True,capture_output=True)
+            self.assertEqual(km.read(target,km.LEDGER)["baseline"],baseline)
+            commit(target,"initialized export fixture")
+            subprocess.run([sys.executable,str(target/"scripts/validate_repo.py")],
+                cwd=target,check=True,capture_output=True)
+            self.assertEqual(km.check(target,base=baseline)["claims"],0)
 
 
 class KnowledgeTemplateTests(unittest.TestCase):
