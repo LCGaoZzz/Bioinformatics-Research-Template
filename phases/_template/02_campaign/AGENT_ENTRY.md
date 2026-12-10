@@ -18,3 +18,7 @@ Read the repository `AGENTS.md`, the phase `01_design/` contract, the input regi
 ## Handback
 
 Follow [RETURN_TO_GITHUB.md](RETURN_TO_GITHUB.md). Explicitly disclose which steps truly ran and which were simulated, skipped or blocked. No pre-filled success claims.
+
+## Knowledge context
+
+At the actual repository root read knowledge/KNOWLEDGE.md, CURRENT_STATE.md and UPDATE_PROTOCOL.md. Verify target initialization and retrieve relevant current claims; inspect original source anchors and limitations. Distinguish historical revisions, untested hypotheses and unresolved conflicts. Record missing information rather than guessing. Optional advanced retrieval does not replace scientific review.

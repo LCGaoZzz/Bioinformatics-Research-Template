@@ -11,12 +11,55 @@ permissions:
 jobs:
   structure-and-tests:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
-          python-version: '3.11'
-      - name: Validate structure, safety and links
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
+      - name: Runtime
+        run: |
+          python --version
+          node --version
+          node -e 'if(Number(process.versions.node.split(".")[0])<20)process.exit(1)'
+      - name: Validate structure, safety, links and engine identity
         run: python scripts/validate_repo.py
-      - name: Run unit tests
+      - name: Template and target Git lifecycle tests
         run: python -m unittest discover -s tests -v
+      - name: Vendored RSKMS tests
+        run: |
+          node scripts/knowledge/rskms/test/core.test.cjs
+          node scripts/knowledge/rskms/test/cli.integration.cjs
+      - name: Verify committed change and evidence ancestry
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          PUSH_BASE: ${{ github.event.before }}
+        run: |
+          set -euo pipefail
+          BASE="$PUSH_BASE"
+          if [ "$EVENT_NAME" = pull_request ]; then BASE="$PR_BASE"; fi
+          if [ -n "$BASE" ] && [ "$BASE" != "0000000000000000000000000000000000000000" ]; then
+            python scripts/knowledge_manager.py check --base "$BASE"
+            git diff --check "$BASE" HEAD
+          else
+            python scripts/knowledge_manager.py check
+          fi
+      - name: Actual registered benchmark (not required on empty scaffold)
+        run: |
+          python - <<'PY'
+          import json, subprocess
+          from pathlib import Path
+          state=json.loads(Path("knowledge/registry/project_state.json").read_text())
+          spec=json.loads(Path("knowledge/evals/cases.json").read_text())
+          if state["status"]!="INITIALIZED" or not spec["cases"]:
+              print("PROJECT_BENCHMARK=NOT_CONFIGURED; no score asserted")
+          else:
+              out=json.loads(subprocess.check_output(["node","scripts/knowledge/rskms/src/cli.cjs","evaluate"],text=True))
+              # Summaries only; never print private question text or passages.
+              for mode,v in out.items():
+                  print(mode,json.dumps({k:x for k,x in v.items() if k!="rows"}))
+          PY

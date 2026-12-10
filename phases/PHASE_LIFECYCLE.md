@@ -27,3 +27,7 @@ A folder or agent prompt is **not** evidence that a pipeline ran. An audit or pu
 ## Pull Request expectations
 
 Identify the phase/round, objective, affected contract, actual commands, data authorization, outputs, checks, unresolved risks, prior-result impact and human approval status. Update the phase index only for evidence-backed changes.
+
+## Knowledge continuity (RSKMS)
+
+A phase starts after target-local knowledge initialization. Read relevant current records and original evidence before freezing design. After real execution commit the actual source artifacts first, then append scoped scientific claims, negative/failure records, methods, decisions and limitations; keep scientific review separate. Use a new return and explicit claim supersession for corrections. Update current-state handoff, indexes and generated knowledge views in the same PR. Design-only changes with no knowledge increment require a fresh path-specific NO_DELTA note. Follow [knowledge update protocol](../knowledge/UPDATE_PROTOCOL.md); never squash/rebase evidence-bearing commits.
